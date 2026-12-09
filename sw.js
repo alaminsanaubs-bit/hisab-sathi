@@ -1,0 +1,15 @@
+/* হিসাব সাথী — সার্ভিস ওয়ার্কার: অ্যাপের ফাইল অফলাইনে চালু রাখে। আর্থিক ডেটা এখানে রাখা হয় না (সেটা আলাদা এনক্রিপ্টেড ক্যাশে)। */
+const V = 'hs-v1';
+const SHELL = ['./', 'index.html', 'style.css', 'boot.js', 'app.js', 'config.js', 'manifest.webmanifest',
+  'icon-192.png', 'icon-512.png', 'avatar.jpg',
+  'hs-400.woff2', 'hs-700.woff2', 'in-400.woff2', 'in-700.woff2'];
+self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
+self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== V).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
+self.addEventListener('fetch', e => {
+  const u = new URL(e.request.url);
+  if (e.request.method !== 'GET' || u.origin !== location.origin) return; // API অনুরোধ কখনো ক্যাশ হয় না
+  e.respondWith(caches.open(V).then(c => c.match(e.request, { ignoreSearch: true }).then(hit => {
+    const net = fetch(e.request).then(r => { if (r.ok) c.put(e.request, r.clone()); return r; }).catch(() => hit);
+    return hit || net;
+  })));
+});
