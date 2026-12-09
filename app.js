@@ -1,4 +1,3 @@
-
 ['toLocaleDateString','toLocaleString'].forEach(k=>{const o=Date.prototype[k];Date.prototype[k]=function(...a){return o.apply(this,a).replace(/[০-৯]/g,d=>'০১২৩৪৫৬৭৮৯'.indexOf(d))}});
 const CFG=window.HS_CONFIG,X=window.__X;const G=X.g,YD=X.y,ST=G.set,DSH=G.dash;
 const sum=(a,f)=>a.reduce((p,q)=>p+f(q),0);
@@ -270,3 +269,22 @@ HS.onSync=(changed,manual)=>{if(manual&&!changed)notify(HS.online?'সব হা
 document.addEventListener('click',e=>{const t=e.target.closest('[data-refresh],[data-install]');if(!t)return;if(t.dataset.install!==undefined)HS.install();else{t.disabled=true;HS.refresh(true).then(()=>{t.disabled=false})}});
 if(HS.fresh)setTimeout(()=>snd.chime(),250);
 
+
+/* ---- ব্যাক বোতামে বের হওয়ার আগে নিশ্চিতকরণ ---- */
+(()=>{let exiting=false,dlg=null;
+ const css=document.createElement('style');css.textContent='#xd{position:fixed;inset:0;z-index:99999;background:#000a;display:flex;align-items:center;justify-content:center;padding:24px}#xd .b{background:linear-gradient(180deg,#0f3a2a,#072217);border:1px solid #e9bd57;border-radius:22px;padding:22px 20px;max-width:340px;width:100%;text-align:center;color:#eafff3;box-shadow:0 20px 60px #000c}#xd h3{margin:0 0 6px;font-size:20px;color:#ffd84a}#xd p{margin:0 0 18px;font-size:16px}#xd .r{display:flex;gap:10px}#xd button{flex:1;padding:13px 8px;border-radius:14px;border:1px solid #e9bd57;font:700 16px HS,sans-serif;cursor:pointer}#xd .s{background:linear-gradient(180deg,#f6d77a,#d9a52e);color:#2a1d00}#xd .o{background:transparent;color:#eafff3}';document.head.appendChild(css);
+ const close=()=>{if(dlg){dlg.remove();dlg=null}};
+ const ask=()=>{if(dlg)return;dlg=document.createElement('div');dlg.id='xd';dlg.innerHTML=`<div class="b"><h3>${CFG.APP_NAME}</h3><p>${CFG.APP_NAME} থেকে বের হতে চান?</p><div class="r"><button class="o" data-x="out">বের হই</button><button class="s" data-x="stay">থাকি</button></div></div>`;document.body.appendChild(dlg);
+  dlg.onclick=e=>{const b=e.target.closest('[data-x]');if(!b){if(e.target===dlg)close();return}
+   if(b.dataset.x==='stay')return close();
+   exiting=true;close();try{sessionStorage.removeItem('hs_sess')}catch(x){}
+   history.go(-2);setTimeout(()=>{try{window.close()}catch(x){}},400)}};
+ let armed=false;
+ const arm=()=>{if(armed)return;armed=true;history.replaceState({hs:0},'');history.pushState({hs:1},'')};
+ ['pointerdown','touchstart','keydown'].forEach(ev=>window.addEventListener(ev,arm,{capture:true,passive:true}));
+ window.addEventListener('popstate',()=>{if(exiting)return;armed=false;
+  const sh=document.getElementById('sheet');
+  if(sh&&sh.classList.contains('on')){sh.classList.remove('on');const bd=document.getElementById('bd');bd&&bd.classList.remove('on');return}
+  if(dlg){close();return}
+  ask()});
+})();
