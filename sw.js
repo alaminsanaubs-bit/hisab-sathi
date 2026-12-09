@@ -1,5 +1,5 @@
 /* হিসাব সাথী — সার্ভিস ওয়ার্কার: অ্যাপের ফাইল অফলাইনে চালু রাখে। আর্থিক ডেটা এখানে রাখা হয় না (সেটা আলাদা এনক্রিপ্টেড ক্যাশে)। */
-const V = 'hs-v1';
+const V = 'hs-v2';
 const SHELL = ['./', 'index.html', 'style.css', 'boot.js', 'app.js', 'config.js', 'manifest.webmanifest',
   'icon-192.png', 'icon-512.png', 'avatar.jpg',
   'hs-400.woff2', 'hs-700.woff2', 'in-400.woff2', 'in-700.woff2'];
