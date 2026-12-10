@@ -69,14 +69,17 @@
       var d = j.data, h = hashOf(JSON.stringify(d));
       HS.ts = Date.now();
       var changed = h !== HS.hash;
-      if (changed) { saveCache(sess.role, HS.ts, d); HS.dirty = true; HS.hash = h; HS.newData = d; if (HS.onUpdate) HS.onUpdate(d, manual); }
-      else saveCache(sess.role, HS.ts, d);
-      if (HS.onSync) HS.onSync(changed, manual);
-      return changed;
+      var p = saveCache(sess.role, HS.ts, d);
+      if (changed) { HS.dirty = true; HS.hash = h; HS.newData = d; return p.then(function () { if (HS.onUpdate) HS.onUpdate(d, manual); if (HS.onSync) HS.onSync(true, manual); return true; }); }
+      if (HS.onSync) HS.onSync(false, manual);
+      return false;
     }, function () { HS.online = false; if (HS.onSync) HS.onSync(false, manual); return false; });
   };
   function startAuto() {
-    var every = (CFG.REFRESH_SECONDS || 90) * 1000;
+    var every = (CFG.REFRESH_SECONDS || 0) * 1000;
+    // REFRESH_SECONDS = 0 (ডিফল্ট): নিজে-নিজে হালনাগাদ বন্ধ, শুধু "এখনই হালনাগাদ করুন" চাপলে হবে।
+    window.addEventListener('offline', function () { HS.online = false; if (HS.onSync) HS.onSync(false); });
+    if (!every) return;
     setInterval(function () { if (!document.hidden && navigator.onLine !== false) HS.refresh(); }, every);
     document.addEventListener('visibilitychange', function () {
       if (document.hidden) return;
