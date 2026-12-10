@@ -1,3 +1,4 @@
+
 ['toLocaleDateString','toLocaleString'].forEach(k=>{const o=Date.prototype[k];Date.prototype[k]=function(...a){return o.apply(this,a).replace(/[০-৯]/g,d=>'০১২৩৪৫৬৭৮৯'.indexOf(d))}});
 const CFG=window.HS_CONFIG,X=window.__X;const G=X.g,YD=X.y,ST=G.set,DSH=G.dash;
 const sum=(a,f)=>a.reduce((p,q)=>p+f(q),0);
@@ -83,7 +84,7 @@ const actM=()=>M.filter(m=>m.act).length||0;
 const yrs=()=>G.years.filter(y=>YD[y].ent>0);
 const ddy=()=>`<div class="dds">${dd('year','বছর',sel)}</div>`;
 const V={
-home:['হোম',()=>{const rem=Math.max(0,DSH.targetInc-T.inc);return `<div class="prof"><img class="ava" alt="প্রোফাইল" src="avatar.jpg"><div><b>${CFG.APP_NAME}</b><div class="sub">পারিবারিক আর্থিক হিসাব ${G.years[0]}–${G.years[9]}</div></div></div>`+bank('প্রকৃত নিট সম্পদ',T.net,'শুধু দেখার জন্য',`<span class="pill" style="--c:var(--in)">▲ এ বছর উন্নতি ${tk(T.net-T.openNet)}</span>`,[['মোট সম্পদ',T.asset],['মোট ঋণ',T.debt,'db'],['হাতে নগদ',T.cash]],T.net<0?'var(--ex)':'var(--in)')
+home:['হোম',()=>{const rem=Math.max(0,DSH.targetInc-T.inc);return `<div class="prof"><img class="ava" alt="প্রোফাইল" src="avatar.jpg"><div><b>${CFG.APP_NAME}</b><div class="sub">পারিবারিক আর্থিক হিসাব ${G.years[0]}–${G.years[9]}</div></div></div><div class="sub" style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin:-4px 4px 10px"><span>${HS.statusText()}</span><button class="btn" data-refresh style="width:auto;padding:8px 14px;font-size:14px">↻ হালনাগাদ</button></div>`+bank('প্রকৃত নিট সম্পদ',T.net,'শুধু দেখার জন্য',`<span class="pill" style="--c:var(--in)">▲ এ বছর উন্নতি ${tk(T.net-T.openNet)}</span>`,[['মোট সম্পদ',T.asset],['মোট ঋণ',T.debt,'db'],['হাতে নগদ',T.cash]],T.net<0?'var(--ex)':'var(--in)')
 +health()+quick([['debt','debt','ঋণ','db'],['cash','flow','নগদ প্রবাহ','sv'],['plan','chart','বণ্টন ছক','gold'],['budget','shield','বাজেট','iv']])
 +`<div class="grid">${kpi('up','in','মোট আয়',T.inc,AY+' সাল')}${kpi('out','ex','মোট বণ্টন',T.dist,'সঞ্চয় ও ঋণ শোধসহ')}${kpi('pig','sv','সঞ্চয় ও বিনিয়োগ',T.asset,'বর্তমান ব্যালেন্স')}${kpi('shield','gold','জরুরি তহবিল',EF.ef,EF.efm.toLocaleString('en-IN',{maximumFractionDigits:1})+' মাস চলবে')}</div>`
 +`<div class="card rings">${ring(T.paidPct,'db','ঋণ পরিশোধ')}${ring(T.rate,'sv','সঞ্চয়ের হার')}${ring(EF.efm/EF.eft,'gold','জরুরি তহবিল')}</div>`
@@ -263,8 +264,8 @@ draw();
 HS.holdReload=false;
 HS.onUpdate=(d,manual)=>{const old=new Set(NT.map(n=>n.id));const nn=(d.notices||[]).filter(n=>!old.has(n.id));
  if(nn.length){NT=d.notices;seen=false;badge();const n=nn[nn.length-1];notify(n.t,n.b,1)}
- else notify('নতুন তথ্য এসেছে','ট্যাপ করে হালনাগাদ করুন, বা অ্যাপ আবার খুললে নিজেই হবে।');
- $('toast').onclick=()=>location.reload()};
+ else if(manual){location.reload();return}
+ else{notify('নতুন তথ্য এসেছে','ট্যাপ করে হালনাগাদ করুন।');$('toast').onclick=()=>location.reload()}};
 HS.onSync=(changed,manual)=>{if(manual&&!changed)notify(HS.online?'সব হালনাগাদ আছে':'অফলাইন', HS.statusText());if(page=='settings'||page=='home'||page=='more')draw(false)};
 document.addEventListener('click',e=>{const t=e.target.closest('[data-refresh],[data-install]');if(!t)return;if(t.dataset.install!==undefined)HS.install();else{t.disabled=true;HS.refresh(true).then(()=>{t.disabled=false})}});
 if(HS.fresh)setTimeout(()=>snd.chime(),250);
